@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Student Job Hub</title>
+
+<style>
+.job {
+    background: white;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 10px;
+    transition: 0.3s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.job:hover {
+    transform: scale(1.02);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #f0f2f5;
+}
+
+header {
+    background: linear-gradient(45deg, #007bff, #00c6ff);
+    color: white;
+    padding: 20px;
+    text-align: center;
+    font-size: 26px;
+}
+
+.container {
+    width: 90%;
+    margin: auto;
+    margin-top: 20px;
+}
+
+.search-box {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+input {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    flex: 1;
+}
+
+button {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.apply-btn {
+    background: #007bff;
+    color: white;
+}
+
+.delete-btn {
+    background: red;
+    color: white;
+}
+
+button:hover {
+    opacity: 0.8;
+}
+
+.add-btn { background: #007bff; color: white; }
+.apply-btn { background: #28a745; color: white; }
+.delete-btn { background: red; color: white; }
+
+#jobList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.job {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+.job:hover {
+    transform: translateY(-8px);
+}
+
+.job img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.job-content {
+    padding: 15px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: white;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
+}
+
+th {
+    background: #007bff;
+    color: white;
+}
+tr {
+    transition: 0.3s;
+}
+.status {
+    color: orange;
+    font-weight: bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>💼 Student Job Hub - Việt Trì</header>
+
+<div class="container">
+
+<!-- SEARCH -->
+<div class="search-box">
+<input type="text" id="search" placeholder="🔍 Tìm công việc..." onkeyup="filterJob()">
+</div>
+
+<!-- ADD -->
+<div class="search-box">
+<input id="jobName" placeholder="Tên công việc">
+<input id="salary" placeholder="Lương">
+<button class="add-btn" onclick="addJob()">Đăng tuyển</button>
+</div>
+
+<h3>📋 Danh sách việc làm</h3>
+<button onclick="showApplicants()">📊 Xem ứng viên</button>
+
+<div id="jobList">
+
+<div class="job">
+<img src="https://source.unsplash.com/400x200/?cafe">
+<div class="job-content">
+<h3>Nhân viên quán cafe</h3>
+<p>💰 20k/h</p>
+<p>📍 Việt Trì</p>
+<button class="apply-btn" onclick="applyJob('Nhân viên quán cafe')">Ứng tuyển</button><button class="delete-btn" onclick="deleteJob(this)">🗑️</button>
+</div>
+</div>
+
+<div class="job">
+<img src="https://source.unsplash.com/400x200/?teaching">
+<div class="job-content">
+<h3>Gia sư Tiếng Anh</h3>
+<p>💰 120k/buổi</p>
+<p>📍 Việt Trì</p>
+<button class="apply-btn" onclick="applyJob('Gia sư Tiếng Anh')">Ứng tuyển</button>
+<button class="delete-btn" onclick="deleteJob(this)">🗑️</button>
+</div>
+</div>
+
+<div class="job">
+<img src="https://source.unsplash.com/400x200/?shop">
+<div class="job-content">
+<h3>Nhân viên bán hàng</h3>
+<p>💰 18k/h</p>
+<p>📍 Việt Trì</p>
+<button class="apply-btn" onclick="applyJob('Nhân viên bán hàng')">Ứng tuyển</button><button class="delete-btn" onclick="deleteJob(this)">🗑️</button>
+</div>
+</div>
+
+</div>
+<h3>📊 Danh sách ứng viên</h3>
+<select onchange="filterApplicants(this.value)">
+    <option value="all">Tất cả</option>
+    <option value="Chờ duyệt">Chờ duyệt</option>
+    <option value="Đã nhận">Đã nhận</option>
+    <option value="Từ chối">Từ chối</option>
+</select>
+<table>
+    <thead>
+        <tr>
+            <th>Tên</th>
+            <th>SĐT</th>
+            <th>Công việc</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+
+    <tbody id="applicantList"></tbody>
+</table>
+<!-- TABLE -->
+<div id="applicantSection" style="display:none;">
+</div>
+
+</div>
+
+<script>
+let jobs = JSON.parse(localStorage.getItem("jobs")) || [];
+let applicants = JSON.parse(localStorage.getItem("applicants")) || [];
+
+/* ===================== ỨNG TUYỂN ===================== */
+function applyJob(jobName) {
+    let name = prompt("Nhập tên của bạn:");
+    let phone = prompt("Nhập số điện thoại:");
+
+    if (!name || !phone) {
+        alert("Vui lòng nhập đầy đủ!");
+        return;
+    }
+
+    let applicant = {
+        name: name,
+        phone: phone,
+        job: jobName,
+        status: "Chờ duyệt"
+    };
+
+    applicants.push(applicant);
+    localStorage.setItem("applicants", JSON.stringify(applicants));
+
+    renderApplicants();
+    alert("Ứng tuyển thành công!");
+}
+
+/* ===================== HIỂN THỊ BẢNG ===================== */
+function renderApplicants(filter = "all") {
+    let table = document.getElementById("applicantList");
+    table.innerHTML = "";
+
+    let filtered = applicants.filter(a => {
+        return filter === "all" || a.status === filter;
+    });
+
+    filtered.forEach((a, index) => {
+let bg = a.status === "Đã nhận" ? "#d4edda" :
+         a.status === "Từ chối" ? "#f8d7da" : "#fff3cd";
+        let color = a.status === "Đã nhận" ? "green" :
+                    a.status === "Từ chối" ? "red" : "orange";
+
+        table.innerHTML += `
+        <tr style="background:${bg}">
+            <td>${a.name}</td>
+            <td>${a.phone}</td>
+            <td>${a.job}</td>
+            <td style="color:${color}; font-weight:bold">${a.status}</td>
+            <td>
+                <button onclick="approve(${index})">✔️</button>
+                <button onclick="reject(${index})">❌</button>
+            </td>
+        </tr>
+        `;
+    });
+}
+function filterApplicants(status) {
+    renderApplicants(status);
+}
+/* ===================== DUYỆT ===================== */
+function approve(index) {
+    applicants[index].status = "Đã nhận";
+    localStorage.setItem("applicants", JSON.stringify(applicants));
+    renderApplicants();
+}
+
+function reject(index) {
+    applicants[index].status = "Từ chối";
+    localStorage.setItem("applicants", JSON.stringify(applicants));
+    renderApplicants();
+}
+
+/* ===================== TÌM KIẾM ===================== */
+function filterJob() {
+    let input = document.getElementById("search").value.toLowerCase();
+    let jobs = document.getElementsByClassName("job");
+
+    for (let i = 0; i < jobs.length; i++) {
+        let text = jobs[i].innerText.toLowerCase();
+        jobs[i].style.display = text.includes(input) ? "" : "none";
+    }
+}
+
+/* ===================== THÊM JOB ===================== */
+function addJob() {
+    let name = document.getElementById("jobName").value;
+    let salary = document.getElementById("salary").value;
+
+    if (!name || !salary) {
+        alert("Nhập đầy đủ thông tin!");
+        return;
+    }
+
+    let job = {
+        name: name,
+        salary: salary
+    };
+
+    jobs.push(job);
+    localStorage.setItem("jobs", JSON.stringify(jobs));
+
+    renderJobs();
+}
+
+/* ===================== XÓA JOB ===================== */
+function deleteJob(index) {
+    jobs.splice(index, 1);
+    localStorage.setItem("jobs", JSON.stringify(jobs));
+    renderJobs();
+}
+
+function renderJobs() {
+    let jobList = document.getElementById("jobList");
+    jobList.innerHTML = "";
+
+    jobs.forEach((job, index) => {
+        jobList.innerHTML += `
+        <div class="job">
+            <div class="job-content">
+                <h3>${job.name}</h3>
+                <p>💰 ${job.salary}</p>
+                <p>📍 Việt Trì</p>
+                <button class="apply-btn" onclick="applyJob('${job.name}')">Ứng tuyển</button>
+                <button class="delete-btn" onclick="deleteJob(${index})">🗑️</button>
+            </div>
+        </div>
+        `;
+    });
+}
+
+/* ===================== LOAD ===================== */
+window.onload = function() {
+    renderJobs();
+    renderApplicants();
+};
+</script>
+
+</body>
+</html>
